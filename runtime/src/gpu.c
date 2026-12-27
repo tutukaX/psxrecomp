@@ -126,6 +126,7 @@ static int      ws_hud_sprt = 0;             /* edge-anchor untagged HUD SPRTs *
 static int      ws_auto_ui_squash;
 static int      ws_auto_ui_in_place;
 static int      ws_auto_ui_dense;
+static int      ws_auto_ui_join_gap = WS_UI_GROUP_JOIN_GAP;
 static int      ws_active(void);
 static int ws_local_viewport_cfg = 0;
 /* [netplay] local_viewport_renderer = "native_wide": split frames are always
@@ -299,6 +300,11 @@ void gpu_ws_set_auto_ui_in_place(int on) {
 static int ws_auto_ui_proportional = 0;
 void gpu_ws_set_auto_ui_proportional(int on) {
     ws_auto_ui_proportional = on ? 1 : 0;
+}
+void gpu_ws_set_auto_ui_join_gap(int px) {
+    if (px < 0) px = 0;
+    if (px > WS_UI_GROUP_JOIN_GAP) px = WS_UI_GROUP_JOIN_GAP;
+    ws_auto_ui_join_gap = px;
 }
 
 void gpu_ws_set_auto_ui_squash(int on) {
@@ -2684,7 +2690,7 @@ int psx_ws_ui_groups_json(char *buf, int cap) {
         "\"backing_panels\":%u,\"enclosed_parts\":%u,\"n\":%u,",
         ws_active(), ws_auto_ui_squash, ws_auto_ui_dense,
         ws_ui_prepass_rank != 0xFFFFu ? (int)ws_ui_prepass_rank : -1,
-        ws_disp_x(), ws_disp_w(), WS_UI_GROUP_JOIN_GAP,
+        ws_disp_x(), ws_disp_w(), ws_auto_ui_join_gap,
         ws_ui_reject.opcode, ws_ui_reject.not_axis, ws_ui_reject.degenerate,
         ws_ui_reject.too_big, ws_ui_reject.cap, ws_ui_reject.rank,
         ws_ui_reject.stale, ws_ui_stale_why[1], ws_ui_stale_why[2],
@@ -7730,8 +7736,9 @@ static void ws_ui_prepass_finalize(uint16_t max_rank) {
     WsUiGroupItem groups[WS_UI_PREPASS_MAX];
     for (uint32_t i = 0; i < ws_ui_prepass_count; i++)
         groups[i] = ws_ui_prepass[i].group;
-    ws_ui_group_assign(groups, ws_ui_prepass_count, ws_disp_w(),
-                       ws_auto_ui_dense, ws_auto_ui_in_place);
+    ws_ui_group_assign_gap(groups, ws_ui_prepass_count, ws_disp_w(),
+                           ws_auto_ui_dense, ws_auto_ui_in_place,
+                           ws_auto_ui_join_gap);
     for (uint32_t i = 0; i < ws_ui_prepass_count; i++) {
         ws_ui_prepass[i].group.anchor = group_origin + groups[i].anchor -
             ws_ui_prepass[i].display_offset_x;

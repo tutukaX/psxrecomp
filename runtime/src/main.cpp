@@ -1911,6 +1911,7 @@ static bool netplay_local_viewport_native_wide(void) {
 /* [widescreen] auto_ui_size from game.toml; a mod may override it per session
  * (psx_mod_set_widescreen_hud_size), reset_mod_owned_presentation restores. */
 static bool g_ws_auto_ui_proportional_cfg = false;
+static int  g_ws_auto_ui_join_gap_cfg = 24;
 extern "C" int psx_mod_set_widescreen_hud_size(int proportional) {
     if (proportional != 0 && proportional != 1) return 0;
     gpu_ws_set_auto_ui_proportional(proportional);
@@ -2041,6 +2042,7 @@ static void reset_mod_owned_presentation(void) {
     g_ws_adaptive_max_num = 16;
     g_ws_adaptive_max_den = 9;
     gpu_ws_set_auto_ui_proportional(g_ws_auto_ui_proportional_cfg ? 1 : 0);
+    gpu_ws_set_auto_ui_join_gap(g_ws_auto_ui_join_gap_cfg);
     psx_mod_set_wide_transition_provider(nullptr);
     psx_mod_set_world_scene_predicate(nullptr);
     gpu_ws_set_native_scene_predicate(nullptr);
@@ -21316,6 +21318,8 @@ int main(int argc, char** argv) {
             gpu_ws_set_auto_ui_in_place(gc.ws_auto_ui_in_place ? 1 : 0);
             g_ws_auto_ui_proportional_cfg = gc.ws_auto_ui_proportional;
             gpu_ws_set_auto_ui_proportional(g_ws_auto_ui_proportional_cfg ? 1 : 0);
+            g_ws_auto_ui_join_gap_cfg = gc.ws_auto_ui_join_gap;
+            gpu_ws_set_auto_ui_join_gap(g_ws_auto_ui_join_gap_cfg);
             /* [widescreen] full_2d — opt a pure-2D sprite game (MMX6) into the
              * widescreen present path. Applied to the GPU layer up front so the
              * ws engage at game entry classifies every frame as gameplay. */

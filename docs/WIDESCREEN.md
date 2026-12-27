@@ -214,6 +214,11 @@ auto_ui_size       = "proportional"    # "original" (default): the HUD keeps
                                        # the display height's scale.
                                        # "proportional": beyond 16:9 it shrinks
                                        # by sqrt((16:9) / aspect).
+auto_ui_join_gap   = 8                 # optional 0..24 native-pixel horizontal
+                                       # gap for weak same-key / submission-
+                                       # adjacent joins (default 24). Smaller
+                                       # values keep independent widgets whose
+                                       # edges nearly meet in separate runs.
 clear_reveal       = true              # clear synthetic native-wide side margins
                                        # at opted-in scene/map boundaries (default false).
 nw_left_hud_packet_lo = "0x000E3400"  # optional targeted left-HUD packet range

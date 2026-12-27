@@ -1249,6 +1249,12 @@ struct GameConfig {
     // does not show a 4:3-height HUD across a much wider view. "original"
     // (default) keeps the HUD at the display height's scale.
     bool                  ws_auto_ui_proportional = false;
+    // auto_ui_join_gap: horizontal gap (native pixels) that may bridge two
+    // separate UI primitives into one run. Default 24 (the framework's
+    // WS_UI_GROUP_JOIN_GAP); smaller values keep independent widgets whose
+    // edges nearly meet (a target panel and a centred message box) in their
+    // own runs. Valid range 0..24. Runtime-only; no regen required.
+    int                   ws_auto_ui_join_gap = 24;
 
     // [data_shards] funcs: functions that get the memoized pure-function
     // replay entry/return hooks (psx_datashard_enter/psx_datashard_ret).

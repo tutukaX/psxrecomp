@@ -2393,6 +2393,7 @@ GameConfig load_game_config(const fs::path& config_path_in) {
     bool ws_auto_ui_squash = false;
     bool ws_auto_ui_in_place = false;
     bool ws_auto_ui_proportional = false;
+    int ws_auto_ui_join_gap = 24;
     bool ws_full_2d = false;
     bool ws_gte_game_mode = false;
     bool ws_precise_nclip = false;
@@ -2564,6 +2565,13 @@ GameConfig load_game_config(const fs::path& config_path_in) {
                 throw std::runtime_error(fmt::format(
                     "{}: [widescreen] auto_ui_size must be \"original\" or "
                     "\"proportional\", got \"{}\"", config_path.string(), size));
+        }
+        if (ws.contains("auto_ui_join_gap")) {
+            ws_auto_ui_join_gap = toml::find<int>(ws, "auto_ui_join_gap");
+            if (ws_auto_ui_join_gap < 0 || ws_auto_ui_join_gap > 24)
+                throw std::runtime_error(fmt::format(
+                    "{}: [widescreen] auto_ui_join_gap must be between 0 and "
+                    "24, got {}", config_path.string(), ws_auto_ui_join_gap));
         }
         if (ws.contains("full_2d"))
             ws_full_2d = toml::find<bool>(ws, "full_2d");
@@ -3277,6 +3285,7 @@ GameConfig load_game_config(const fs::path& config_path_in) {
         /*ws_auto_ui_squash*/      ws_auto_ui_squash,
         /*ws_auto_ui_in_place*/    ws_auto_ui_in_place,
         /*ws_auto_ui_proportional*/ ws_auto_ui_proportional,
+        /*ws_auto_ui_join_gap*/   ws_auto_ui_join_gap,
         /*data_shard_funcs*/      data_shard_funcs,
         /*mod_function_entry_funcs*/ mod_function_entry_funcs,
         /*mod_instruction_sites*/ mod_instruction_sites,

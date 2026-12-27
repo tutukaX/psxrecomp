@@ -99,6 +99,34 @@ int main(void) {
     ws_ui_group_assign(apart, 3, 508, 0, 0);
     assert(apart[0].root != apart[2].root);
 
+    /* Narrow native display: a wide top-left target panel and a centred
+     * message box are two independent widgets 9 px apart. At the framework's
+     * default 24-px join gap, submission adjacency bridges them into one run
+     * whose midpoint lands in the centre third, dragging the corner HUD toward
+     * the centre (Twisted Metal III's target name + turbo message). A title
+     * that narrows the join gap keeps both widgets in their own runs. */
+    WsUiGroupItem tm3_hud[] = {
+        {0xa001,  12, 82, 16, 60},   /* top-left target/radar panel */
+        {0xb002, 103,113, 26, 30},   /* centred turbo message box    */
+    };
+    ws_ui_group_assign(tm3_hud, 2, 320, 0, 0);
+    assert(tm3_hud[0].root == tm3_hud[1].root);
+    assert(tm3_hud[0].anchor == 160);
+    ws_ui_group_assign_gap(tm3_hud, 2, 320, 0, 0, 8);
+    assert(tm3_hud[0].root != tm3_hud[1].root);
+    assert(tm3_hud[0].anchor == 0);
+    assert(tm3_hud[1].anchor == 160);
+    /* Same-key glyph neighbours 9 px apart are likewise kept separate at 8 px,
+     * while directly adjacent pieces (0 px gap) still join. */
+    WsUiGroupItem narrow_gap[] = {
+        {0xc003, 10, 20, 40, 12},
+        {0xc003, 39, 20, 40, 12},   /* 9 px gap */
+        {0xd004, 58, 20, 40, 12},   /* touches previous */
+    };
+    ws_ui_group_assign_gap(narrow_gap, 3, 320, 0, 0, 8);
+    assert(narrow_gap[0].root != narrow_gap[1].root);
+    assert(narrow_gap[1].root == narrow_gap[2].root);
+
     /* in_place: each run squashes about its own centre. Spider-Man's compass
      * is two ring quads at [381,482] around a GTE-projected arrow the UI
      * correction never moves; an edge anchor (512) pulled the ring ~70 px

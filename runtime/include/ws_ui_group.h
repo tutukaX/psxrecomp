@@ -49,6 +49,16 @@ typedef struct {
 void ws_ui_group_assign(WsUiGroupItem *items, size_t count,
                         int32_t display_width, int dense_menu, int in_place);
 
+/* As ws_ui_group_assign, with an explicit horizontal glyph-gap limit for the
+ * weak joins (same-key runs and submission-adjacent touching widgets). The
+ * default wrapper above uses WS_UI_GROUP_JOIN_GAP. A smaller gap is useful on
+ * 320-px displays, where a 24-px join bridges two independent HUD widgets
+ * (for example a wide top-left target panel and a centred message box) and
+ * pulls their shared anchor to the screen centre. */
+void ws_ui_group_assign_gap(WsUiGroupItem *items, size_t count,
+                            int32_t display_width, int dense_menu, int in_place,
+                            int32_t join_gap);
+
 int32_t ws_ui_anchor_for_bounds(int32_t x, int32_t width,
                                 int32_t display_width);
 

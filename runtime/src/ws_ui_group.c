@@ -54,8 +54,9 @@ static int same_element(const WsUiGroupItem *a, const WsUiGroupItem *b) {
 /* Close enough on screen to be part of the same widget: horizontally within a
  * glyph-gap, vertically overlapping or all but touching. Weaker than
  * same_element(), which additionally demands shared columns. */
-static int touching(const WsUiGroupItem *a, const WsUiGroupItem *b) {
-    return interval_gap(a, b) <= WS_UI_GROUP_JOIN_GAP &&
+static int touching(const WsUiGroupItem *a, const WsUiGroupItem *b,
+                    int32_t join_gap) {
+    return join_gap >= 0 && interval_gap(a, b) <= join_gap &&
            axis_gap(a->y, a->y + a->height, b->y, b->y + b->height) <=
                WS_UI_GROUP_STACK_GAP;
 }
@@ -87,11 +88,13 @@ static int touching(const WsUiGroupItem *a, const WsUiGroupItem *b) {
  * forms exactly one union that changes an anchor, and that union is the defect;
  * the bottom-left cluster does not chain in, because its nearest consecutive
  * neighbour pair is 66 px apart. */
-static int items_join(const WsUiGroupItem *items, size_t i, size_t j) {
+static int items_join(const WsUiGroupItem *items, size_t i, size_t j,
+                      int32_t join_gap) {
     const WsUiGroupItem *a = &items[i], *b = &items[j];
     if (same_element(a, b)) return 1;
-    if (a->key == b->key && interval_gap(a, b) <= WS_UI_GROUP_JOIN_GAP) return 1;
-    if (j == i + 1 && touching(a, b)) return 1;
+    if (join_gap >= 0 && a->key == b->key &&
+        interval_gap(a, b) <= join_gap) return 1;
+    if (j == i + 1 && touching(a, b, join_gap)) return 1;
     return 0;
 }
 
@@ -109,8 +112,9 @@ static int32_t run_anchor(int32_t x, int32_t width, int32_t display_width,
     return ws_ui_anchor_for_bounds(x, width, display_width);
 }
 
-void ws_ui_group_assign(WsUiGroupItem *items, size_t count,
-                        int32_t display_width, int dense_menu, int in_place) {
+void ws_ui_group_assign_gap(WsUiGroupItem *items, size_t count,
+                            int32_t display_width, int dense_menu, int in_place,
+                            int32_t join_gap) {
     if (!items || count == 0 || display_width <= 0) return;
     if (dense_menu) {
         for (size_t i = 0; i < count; i++) {
@@ -152,7 +156,7 @@ void ws_ui_group_assign(WsUiGroupItem *items, size_t count,
      * aspect. */
     for (size_t i = 0; i < count; i++) {
         for (size_t j = i + 1; j < count; j++) {
-            if (!items_join(items, i, j)) continue;
+            if (!items_join(items, i, j, join_gap)) continue;
             size_t ri = root_of(parent, i);
             size_t rj = root_of(parent, j);
             if (ri != rj) parent[rj] = ri;
@@ -174,4 +178,10 @@ void ws_ui_group_assign(WsUiGroupItem *items, size_t count,
         items[i].root = (uint32_t)root;
     }
     free(parent);
+}
+
+void ws_ui_group_assign(WsUiGroupItem *items, size_t count,
+                        int32_t display_width, int dense_menu, int in_place) {
+    ws_ui_group_assign_gap(items, count, display_width, dense_menu, in_place,
+                           WS_UI_GROUP_JOIN_GAP);
 }

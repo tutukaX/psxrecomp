@@ -266,6 +266,10 @@ void gpu_ws_set_auto_ui_in_place(int on);
 /* [widescreen] auto_ui_size: 1 = proportional (the auto-UI HUD shrinks by
  * sqrt((16:9) / aspect) beyond 16:9), 0 = original. */
 void gpu_ws_set_auto_ui_proportional(int on);
+/* [widescreen] auto_ui_join_gap: horizontal gap, in native pixels, that may
+ * bridge two UI primitives as one run. Defaults to WS_UI_GROUP_JOIN_GAP (24);
+ * clamped to 0..WS_UI_GROUP_JOIN_GAP. */
+void gpu_ws_set_auto_ui_join_gap(int px);
 /* [widescreen.bg2d] Capcom 2D background tile-loop widen — hooked at the renderer's
  * column-count / start-tile-col / start-screen-x instructions. Identity at 4:3
  * and in the engine's 512 hi-res mode. */
