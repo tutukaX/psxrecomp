@@ -271,6 +271,10 @@ glyphs), or a small (at most a quarter of the display each way) axis-aligned
 piece that overlaps or stacks within `WS_UI_GROUP_STACK_GAP` rows on an
 admitted piece (a gauge segment and its fill). This repeats to a fixed point.
 `ws_ui_groups` counts these as `backing_panels`.
+Non-axis-aligned widget parts (compass needles, dial hands, spinning weapon
+icons) join the HUD rank when they overlap the admitted pieces and stay within
+a 6-px margin of their union, so a part that rotates slightly past the static
+panel keeps the same anchor instead of splitting away at wide aspects.
 Depth-sorted world packets, full-frame backdrops, and true 4:3 frames remain
 untouched.
 

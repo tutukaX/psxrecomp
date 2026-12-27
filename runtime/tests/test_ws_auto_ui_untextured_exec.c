@@ -575,6 +575,45 @@ int main(void) {
         assert(gpu_exec_triangles.max_x == ws_scale_about(100, widget));
     }
 
+    /* A rotating widget part may protrude slightly past its static panel and
+     * still belong to it (Twisted Metal III's spinning missile icon extends
+     * ~3 px above the weapon panel). It joins and squashes with the widget
+     * within the enclosure margin instead of keeping its raw 4:3 X. */
+    reset_state(1);
+    build_hud(60, 128, 64, 120);
+    {
+        const uint32_t tri[4] = {
+            0x20FFFF00u, pack_vertex(70, 16), pack_vertex(100, 30), pack_vertex(80, 34),
+        };
+        put_node(NODE_FLAT, 0xFFFFFFu, tri, 4);
+        gpu_ws_prepass_linked_list(OT_HEAD);
+        assert(ws_ui_prepass_count == 3);
+        assert(ws_ui_reject.enclosed == 1);
+        gpu_exec_reset_triangles();
+        load_packet(NODE_FLAT, 4);
+        gp0_exec_mono_tri();
+        const int32_t widget = 60 + (128 - 60) / 2;
+        assert(gpu_exec_triangles.min_x == ws_scale_about(70, widget));
+        assert(gpu_exec_triangles.max_x == ws_scale_about(100, widget));
+    }
+
+    /* Far outside the margin it is still world geometry, untouched. */
+    reset_state(1);
+    build_hud(60, 128, 64, 120);
+    {
+        const uint32_t tri[4] = {
+            0x20FFFF00u, pack_vertex(50, 8), pack_vertex(140, 26), pack_vertex(80, 34),
+        };
+        put_node(NODE_FLAT, 0xFFFFFFu, tri, 4);
+        gpu_ws_prepass_linked_list(OT_HEAD);
+        assert(ws_ui_prepass_count == 2);
+        assert(ws_ui_reject.enclosed == 0);
+        gpu_exec_reset_triangles();
+        load_packet(NODE_FLAT, 4);
+        gp0_exec_mono_tri();
+        assert(gpu_exec_triangles.min_x == 50 && gpu_exec_triangles.max_x == 140);
+    }
+
     /* A triangle reaching outside every widget is world geometry. */
     reset_state(1);
     build_hud(60, 128, 64, 120);

@@ -7672,9 +7672,14 @@ static void ws_ui_prepass_finalize(uint16_t max_rank) {
     }
 
     /* Widget parts that are not axis-aligned rectangles -- a compass needle,
-     * a dial hand -- join from the HUD rank when they lie inside the admitted
-     * pieces they overlap (the union of their boxes). Left out, they stretch
-     * with the wide image while the frame around them squashes. */
+     * a dial hand, or a rotating weapon icon -- join from the HUD rank when
+     * they lie inside the admitted pieces they overlap (the union of their
+     * boxes), with a small margin for parts that rotate past the widget's
+     * static frame (Twisted Metal III's Speed Missile icon protrudes ~3 px
+     * above its panel while spinning). Left out, those parts keep their raw
+     * 4:3 X while the frame around them squashes, splitting the widget apart
+     * on the wide image. */
+    const int32_t enclose_margin = 6;
     for (uint32_t i = 0; i < ws_ui_prepass_count; i++) {
         const WsUiPrepassItem *it = &ws_ui_prepass[i];
         if (!it->enclosed_only || it->ot_rank != max_rank) continue;
@@ -7696,7 +7701,8 @@ static void ws_ui_prepass_finalize(uint16_t max_rank) {
                 if (b1 > uy1) uy1 = b1;
             }
         }
-        if (any && ux0 <= x0 && x1 <= ux1 && uy0 <= y0 && y1 <= uy1) {
+        if (any && ux0 - enclose_margin <= x0 && x1 <= ux1 + enclose_margin &&
+            uy0 - enclose_margin <= y0 && y1 <= uy1 + enclose_margin) {
             keep[i] = 1;
             ws_ui_reject.enclosed++;
         }
